@@ -1,0 +1,47 @@
+services:
+  hydraulic-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hydraulic-leakage-simulator
+    ports:
+      - "3002:3002"
+      - "5173:5173"
+    volumes:
+      - ./data:/app/data
+      - ./hydraulic.db:/app/hydraulic.db
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DB_PATH=/app/hydraulic.db
+    restart: unless-stopped
+    networks:
+      - hydraulic-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:alpine
+    container_name: hydraulic-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./dist:/usr/share/nginx/html:ro
+    depends_on:
+      hydraulic-simulator:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - hydraulic-network
+
+networks:
+  hydraulic-network:
+    driver: bridge
+
+volumes:
+  db-data:

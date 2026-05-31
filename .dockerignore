@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+*.md
+.env
+.env.local
+*.db
+*.sqlite
+data/
+tests/
+.vscode/
+.idea/
